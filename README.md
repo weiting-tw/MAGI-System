@@ -57,18 +57,30 @@ MELCHIOR  BALTHASAR  CASPER
 
 ## 安裝
 
+### 方式一：透過 Claude Code Plugin 安裝（推薦）
+
+1. 在 Claude Code 中執行 `/plugin`
+2. 選擇 **Marketplaces** 分頁
+3. 選擇 **Add Marketplace**
+4. 輸入：`wilber-chen/MAGI`（或本 repo 的 GitHub 路徑）
+5. 返回 **Discover** 分頁，安裝 `magi-system`
+6. 重啟 Claude Code 即可使用
+
+### 方式二：手動安裝
+
 將 `skills/` 目錄複製到 `~/.claude/skills/magi-system/`：
 
 ```bash
-cp -r skills/* ~/.claude/skills/magi-system/
+git clone https://github.com/wilber-chen/MAGI.git
+cp -r MAGI/skills/* ~/.claude/skills/magi-system/
 ```
 
 ## 前置需求
 
-- Claude Code CLI
-- MCP 設定：
-  - `codex-cli` MCP server
-  - `gemini` MCP server
+- [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code)
+- MCP 設定（用於 BALTHASAR-2 和 CASPER-3）：
+  - `codex-cli` MCP server - [安裝指南](https://github.com/openai/codex)
+  - `gemini` MCP server - [安裝指南](https://github.com/anthropics/anthropic-cookbook)
 
 ## 授權
 

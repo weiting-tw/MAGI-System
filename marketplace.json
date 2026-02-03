@@ -1,0 +1,25 @@
+{
+  "name": "magi-system",
+  "owner": {
+    "name": "Wilber Chen",
+    "email": "wilber@example.com"
+  },
+  "metadata": {
+    "description": "MAGI System - AI multi-model parallel consensus decision system inspired by Evangelion",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "magi-system",
+      "description": "Three AI models (Claude, Codex, Gemini) analyze tasks in parallel and reach consensus through voting. Features VETO power for critical security issues.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills",
+        "./skills/melchior-1",
+        "./skills/balthasar-2",
+        "./skills/casper-3"
+      ]
+    }
+  ]
+}
