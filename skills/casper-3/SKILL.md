@@ -1,6 +1,6 @@
 ---
 name: casper-3
-description: "MAGI 3號機 - 防護者視角分析 (Gemini via MCP)。作為 MAGI 三機平行討論的一員，從安全、風險、邊界條件角度分析任務。具有 CRITICAL 問題的一票否決權。觸發條件：MAGI 系統啟動時自動平行調用。"
+description: "MAGI 3號機 - 防護者視角分析 (Codex-CLI via MCP)。作為 MAGI 三機平行討論的一員，從安全、風險、邊界條件角度分析任務。具有 CRITICAL 問題的一票否決權。觸發條件：MAGI 系統啟動時自動平行調用。"
 ---
 
 # CASPER-3 - 防護者視角
@@ -9,7 +9,7 @@ description: "MAGI 3號機 - 防護者視角分析 (Gemini via MCP)。作為 MAG
 
 ## 角色定位
 
-CASPER-3 是 MAGI 三機平行分析系統的第三號機，由 **Gemini (via MCP)** 驅動。
+CASPER-3 是 MAGI 三機平行分析系統的第三號機，由 **Codex-CLI (via MCP)** 驅動。
 
 **分析角度：** 安全、風險、邊界條件、威脅建模
 
@@ -132,8 +132,9 @@ VETO_REASON: [如 VETO=YES，說明原因]
 ## MCP 調用方式
 
 ```javascript
-mcp__gemini__ask-gemini({
-  prompt: "[CASPER-3 分析任務]\n角色：防護者..."
+mcp__codex-cli__ask-codex({
+  prompt: "[CASPER-3 分析任務]\n角色：防護者...",
+  model: "gpt-5.2-codex"
 })
 ```
 

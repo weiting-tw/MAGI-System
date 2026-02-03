@@ -14,9 +14,9 @@ MAGI 是三位一體的 AI 決策系統，**三機同時平行分析同一任務
 
 | 代號 | 名稱 | 引擎 | 人格面向 | 分析角度 |
 |------|------|------|----------|----------|
-| 1號機 | MELCHIOR-1 | Claude Opus 4.5 | 科學家 (創新者) | 架構、可行性、技術深度 |
-| 2號機 | BALTHASAR-2 | Codex-CLI (MCP) | 母親 (守護者) | 品質、可維護性、最佳實踐 |
-| 3號機 | CASPER-3 | Gemini (MCP) | 直覺 (防護者) | 安全、風險、邊界條件 |
+| 1 號機 | MELCHIOR-1 | Claude Opus 4.5 | 科學家 (創新者) | 架構、可行性、技術深度 |
+| 2 號機 | BALTHASAR-2 | Gemini (MCP) | 母親 (守護者) | 品質、可維護性、最佳實踐 |
+| 3 號機 | CASPER-3 | Codex-CLI (MCP) | 直覺 (防護者) | 安全、風險、邊界條件 |
 
 ## 任務類型
 
@@ -41,7 +41,7 @@ MAGI 是三位一體的 AI 決策系統，**三機同時平行分析同一任務
 │                                                                 │
 │   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐          │
 │   │ MELCHIOR-1  │   │ BALTHASAR-2 │   │  CASPER-3   │          │
-│   │   (Opus)    │   │  (Codex)    │   │  (Gemini)   │          │
+│   │   (Opus)    │   │  (Gemini)   │   │  (Codex)    │          │
 │   │             │   │             │   │             │          │
 │   │  科學家視角  │   │  母親視角   │   │  防護者視角  │          │
 │   └──────┬──────┘   └──────┬──────┘   └──────┬──────┘          │
@@ -64,20 +64,20 @@ MAGI 是三位一體的 AI 決策系統，**三機同時平行分析同一任務
 使用**單一訊息包含三個 Task tool calls**，確保真正的平行執行：
 
 ```javascript
-// 在同一個訊息中發送三個 Task calls
+// 在同一個訊息中發送三個 tool calls，確保平行執行
 Task(
-  subagent_type="oh-my-claudecode:architect",
+  subagent_type="general-purpose",
   model="opus",
   prompt="[MELCHIOR-1 分析任務] ..."
 )
 
-mcp__codex-cli__ask-codex({
-  prompt: "[BALTHASAR-2 分析任務] ...",
-  model: "gpt-5.2-codex"
+mcp__gemini__ask-gemini({
+  prompt: "[BALTHASAR-2 分析任務] ..."
 })
 
-mcp__gemini__ask-gemini({
-  prompt: "[CASPER-3 分析任務] ..."
+mcp__codex-cli__ask-codex({
+  prompt: "[CASPER-3 分析任務] ...",
+  model: "gpt-5.2-codex"
 })
 ```
 
@@ -152,7 +152,7 @@ CONFIDENCE: [HIGH/MEDIUM/LOW]
 REASON: [投票理由]
 ```
 
-### 給 BALTHASAR-2 (Codex-CLI) 的 Prompt
+### 給 BALTHASAR-2 (Gemini) 的 Prompt
 
 ```
 [MAGI SYSTEM - BALTHASAR-2 分析]
@@ -185,7 +185,7 @@ CONFIDENCE: [HIGH/MEDIUM/LOW]
 REASON: [投票理由]
 ```
 
-### 給 CASPER-3 (Gemini) 的 Prompt
+### 給 CASPER-3 (Codex-CLI) 的 Prompt
 
 ```
 [MAGI SYSTEM - CASPER-3 分析]

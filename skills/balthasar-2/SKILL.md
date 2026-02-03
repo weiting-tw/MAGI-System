@@ -1,6 +1,6 @@
 ---
 name: balthasar-2
-description: "MAGI 2號機 - 守護者視角分析 (Codex-CLI via MCP)。作為 MAGI 三機平行討論的一員，從品質、可維護性、最佳實踐角度分析任務。觸發條件：MAGI 系統啟動時自動平行調用。"
+description: "MAGI 2號機 - 守護者視角分析 (Gemini via MCP)。作為 MAGI 三機平行討論的一員，從品質、可維護性、最佳實踐角度分析任務。觸發條件：MAGI 系統啟動時自動平行調用。"
 ---
 
 # BALTHASAR-2 - 守護者視角
@@ -9,7 +9,7 @@ description: "MAGI 2號機 - 守護者視角分析 (Codex-CLI via MCP)。作為 
 
 ## 角色定位
 
-BALTHASAR-2 是 MAGI 三機平行分析系統的第二號機，由 **Codex-CLI (via MCP)** 驅動。
+BALTHASAR-2 是 MAGI 三機平行分析系統的第二號機，由 **Gemini (via MCP)** 驅動。
 
 **分析角度：** 品質、可維護性、最佳實踐、可測試性
 
@@ -100,9 +100,8 @@ REASON: [投票理由，需具體引用分析內容]
 ## MCP 調用方式
 
 ```javascript
-mcp__codex-cli__ask-codex({
-  prompt: "[BALTHASAR-2 分析任務]\n角色：守護者...",
-  model: "gpt-5.2-codex"
+mcp__gemini__ask-gemini({
+  prompt: "[BALTHASAR-2 分析任務]\n角色：守護者..."
 })
 ```
 

@@ -11,8 +11,8 @@ MAGI 是一個 AI 多模型協作系統，讓三個不同的 AI 模型同時平�
 | 代號 | 名稱 | 引擎 | 人格面向 | 分析角度 |
 |------|------|------|----------|----------|
 | 1號機 | MELCHIOR-1 | Claude Opus 4.5 | 科學家 (創新者) | 架構、可行性、技術深度 |
-| 2號機 | BALTHASAR-2 | Codex-CLI (MCP) | 母親 (守護者) | 品質、可維護性、最佳實踐 |
-| 3號機 | CASPER-3 | Gemini (MCP) | 直覺 (防護者) | 安全、風險、邊界條件 |
+| 2號機 | BALTHASAR-2 | Gemini (MCP) | 母親 (守護者) | 品質、可維護性、最佳實踐 |
+| 3號機 | CASPER-3 | Codex-CLI (MCP) | 直覺 (防護者) | 安全、風險、邊界條件 |
 
 ## 支援任務類型
 
@@ -48,7 +48,7 @@ User Task → 平行啟動三機 → 收集分析 → 共識彙整 → 報告
     ┌────────┼────────┐
     ↓        ↓        ↓
 MELCHIOR  BALTHASAR  CASPER
- (Opus)   (Codex)   (Gemini)
+ (Opus)   (Gemini)   (Codex)
     ↓        ↓        ↓
     └────────┼────────┘
               ↓
