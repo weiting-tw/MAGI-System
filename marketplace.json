@@ -18,7 +18,13 @@
         "./skills",
         "./skills/melchior-1",
         "./skills/balthasar-2",
-        "./skills/casper-3"
+        "./skills/casper-3",
+        "./skills/magi-brainstorm",
+        "./skills/magi-arch",
+        "./skills/magi-plan",
+        "./skills/magi-review",
+        "./skills/magi-security",
+        "./skills/magi-test"
       ]
     }
   ]
