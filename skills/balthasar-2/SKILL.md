@@ -100,8 +100,11 @@ REASON: [投票理由，需具體引用分析內容]
 ## MCP 調用方式
 
 ```javascript
+// 依任務類型調整模型（建議使用 Gemini 3 系列）
 mcp__gemini__ask-gemini({
-  prompt: "[BALTHASAR-2 分析任務]\n角色：守護者..."
+  prompt: "[BALTHASAR-2 分析任務]\n角色：守護者...",
+  model: "gemini-3-pro-preview"  // arch/security/plan/brainstorm: gemini-3-pro-preview
+                                 // review/test: gemini-3-flash-preview
 })
 ```
 

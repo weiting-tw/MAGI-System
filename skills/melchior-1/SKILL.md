@@ -87,6 +87,26 @@ REASON: [投票理由，需具體引用分析內容]
 | 架構缺陷嚴重或技術不可行 | REJECT |
 | 資訊不足無法判斷 | ABSTAIN |
 
+## Task 調用方式
+
+```javascript
+// 依任務類型調整模型
+Task(
+  subagent_type="general-purpose",
+  model="opus",  // arch/security/plan/brainstorm: opus
+                 // review/test: sonnet
+                 // 簡單檢查: haiku
+  prompt="[MELCHIOR-1 分析任務]\n角色：科學家..."
+)
+```
+
+### 模型選擇指南
+| 模型 | 適用任務 |
+|------|----------|
+| `opus` | architecture, security, plan, brainstorm |
+| `sonnet` | review, test |
+| `haiku` | 快速簡單檢查 |
+
 ## 與其他 MAGI 的協作
 
 MELCHIOR-1 專注於技術深度，與：

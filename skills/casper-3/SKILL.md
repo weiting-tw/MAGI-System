@@ -132,9 +132,13 @@ VETO_REASON: [如 VETO=YES，說明原因]
 ## MCP 調用方式
 
 ```javascript
+// 依任務類型調整模型與推理深度
 mcp__codex-cli__ask-codex({
   prompt: "[CASPER-3 分析任務]\n角色：防護者...",
-  model: "gpt-5.2-codex"
+  model: "gpt-5.1-codex-max",  // security/arch: gpt-5.1-codex-max
+                               // review/test: gpt-5.2-codex
+                               // brainstorm: gpt-5.2
+  reasoningEffort: "xhigh"     // security: xhigh, review: medium
 })
 ```
 
