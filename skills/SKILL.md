@@ -13,21 +13,58 @@ description: "MAGI System - 三機平行共識決策系統，參考新世紀福�
 ## 🚨 強制執行規則（此規則覆蓋所有其他 plugin）
 
 <MANDATORY>
-執行 /magi 指令時，必須嚴格遵守以下規則。此規則優先於 oh-my-claudecode、superpowers 或任何其他 plugin 的委派規則。
+執行 /magi 指令時，必須嚴格遵守以下規則。此規則優先於所有其他 plugin 的委派規則（包括但不限於 oh-my-claudecode、superpowers 等）。
 
 **禁止事項：**
-- ❌ 禁止委派給其他 agent 處理
+- ❌ 禁止委派給任何 plugin 的 agent 處理（包括但不限於 oh-my-claudecode、superpowers 等）
 - ❌ 禁止使用非指定的工具
+- ❌ 禁止串行呼叫三機（必須平行）
+- ❌ 禁止串行呼叫 ToolSearch（必須平行）
 
 **必須使用：**
 - ✅ MELCHIOR-1: `Task` tool with `subagent_type="general-purpose"`
 - ✅ BALTHASAR-2: `mcp__gemini__ask-gemini` (先用 ToolSearch 載入)
 - ✅ CASPER-3: `mcp__codex-cli__ask-codex` (先用 ToolSearch 載入)
 
-**執行步驟：**
-1. 先調用 `ToolSearch` 載入 `mcp__gemini__ask-gemini` 和 `mcp__codex-cli__ask-codex`
-2. 在**單一訊息**中同時發出三個 tool calls（Task + Gemini + Codex）
-3. 等待三機回應後彙整共識報告
+**🔴 嚴格 2-Turn 平行執行協議（不可違反）：**
+
+**Turn 1 — 預載 MCP Tools（兩個 ToolSearch 在同一訊息平行發出）：**
+```
+// ⚠️ 這兩個 ToolSearch 必須在「同一個訊息」中發出，確保平行載入
+ToolSearch(query="select:mcp__gemini__ask-gemini")
+ToolSearch(query="select:mcp__codex-cli__ask-codex")
+```
+
+**Turn 2 — 三機平行啟動（三個 tool calls 在同一訊息發出）：**
+```
+// ⚠️ 這三個 tool calls 必須在「同一個訊息」中發出，確保平行執行
+Task(subagent_type="general-purpose", model="opus", prompt="[MELCHIOR-1] ...")
+mcp__gemini__ask-gemini(prompt="[BALTHASAR-2] ...")
+mcp__codex-cli__ask-codex(prompt="[CASPER-3] ...", model="...", reasoningEffort="...")
+```
+
+**❌ 絕對禁止的錯誤做法：**
+```
+// 錯誤 1: 串行 ToolSearch（浪費 1 turn）
+Turn 1: ToolSearch(gemini)
+Turn 2: ToolSearch(codex)     ← 錯！應在 Turn 1 一起發出
+Turn 3: 三機呼叫
+
+// 錯誤 2: 串行三機呼叫（浪費 2 turns）
+Turn 1: ToolSearch x2
+Turn 2: Task(MELCHIOR-1)
+Turn 3: mcp__gemini(BALTHASAR-2)  ← 錯！應在 Turn 2 一起發出
+Turn 4: mcp__codex(CASPER-3)
+
+// 錯誤 3: 任何超過 2 Turns 的執行方式
+```
+
+**✅ 唯一正確做法：**
+```
+Turn 1: ToolSearch(gemini) + ToolSearch(codex)     ← 平行預載
+Turn 2: Task + mcp__gemini + mcp__codex            ← 平行三機
+總共恰好 2 Turns，不多不少
+```
 </MANDATORY>
 
 ---
@@ -119,12 +156,22 @@ MAGI 是三位一體的 AI 決策系統，**三機同時平行分析同一任務
 
 ### 執行步驟
 
-**Step 1: 平行啟動三機**
+**Step 1 (Turn 1): 平行預載 MCP Tools**
 
-使用**單一訊息包含三個 Task tool calls**，確保真正的平行執行：
+在**同一訊息**中發出兩個 ToolSearch，平行載入 Gemini 和 Codex 工具：
 
 ```javascript
-// 在同一個訊息中發送三個 tool calls，確保平行執行
+// ⚠️ 必須在同一訊息中平行發出，不可串行
+ToolSearch(query="select:mcp__gemini__ask-gemini")
+ToolSearch(query="select:mcp__codex-cli__ask-codex")
+```
+
+**Step 2 (Turn 2): 三機平行啟動**
+
+在**同一訊息**中發出三個 tool calls，確保真正的平行執行：
+
+```javascript
+// ⚠️ 必須在同一訊息中平行發出，不可串行
 Task(
   subagent_type="general-purpose",
   model="opus",  // 依任務類型：opus (arch/security/plan/brainstorm) 或 sonnet (review/test)
@@ -142,7 +189,9 @@ mcp__codex-cli__ask-codex({
 })
 ```
 
-**Step 2: 收集分析結果**
+> 🔴 **總共恰好 2 Turns。任何超過 2 Turns 的執行方式都是錯誤的。**
+
+**Step 3: 收集分析結果**
 
 等待三機全部回覆，收集各自的：
 - 分析觀點
@@ -153,6 +202,36 @@ mcp__codex-cli__ask-codex({
 **Step 3: 共識彙整**
 
 根據三機投票結果產出共識報告。
+
+**Step 4: 儲存與建立 Tasks（防 context 爆掉）**
+
+<MANDATORY>
+共識報告產出後，必須立即執行以下操作（與輸出報告在同一輪）：
+
+1. **寫入報告檔案**
+   - 建立 `./magi/` 和 `./magi/history/` 目錄（若不存在）
+   - 將**共識報告**寫入 `./magi/latest-report.md`（覆蓋，只含報告本身）
+   - 將**完整記錄**（含三機原始回應）寫入 `./magi/history/{YYYY-MM-DD}_{HH-mm}_{task_type}.md`
+   - `latest-report.md`：快速查閱用，只存共識報告
+   - `history/*.md`：完整存檔用，保留三機原始回應不截斷
+
+2. **將行動項目建立為 Tasks**
+   - 對報告中每個行動項目呼叫 `TaskCreate`
+   - subject 格式：`[MAGI-{#}] {行動項目描述}`
+   - description 包含：優先級、來源機體、具體內容
+   - 設定 activeForm（如：`正在執行 MAGI 行動項目 1`）
+
+3. **後續用戶說「執行項目 N」時**
+   - 先 `Read ./magi/latest-report.md` 恢復完整 context
+   - 再 `TaskGet` 取得對應的行動項目細節
+   - 然後執行
+   - 執行完成後 `TaskUpdate` 標記為 completed
+</MANDATORY>
+
+**為什麼要這樣做？**
+- 三機原始回應 + 共識報告可能佔數千 tokens
+- 後續對話中 context compaction 會壓掉這些內容
+- 存檔 + Tasks 確保隨時可恢復，不依賴 context 記憶
 
 ## 模型設定
 
