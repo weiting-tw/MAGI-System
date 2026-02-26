@@ -1,3 +1,5 @@
+[English](./README.en.md) | **繁體中文**
+
 # MAGI System
 
 > 參考新世紀福音戰士的 MAGI 超級電腦 - 三機平行共識決策系統
@@ -183,7 +185,7 @@ MAGI 是一個 AI 多模型協作系統，讓三個不同的 AI 模型同時平�
 1. 在 Claude Code 中執行 `/plugin`
 2. 選擇 **Marketplaces** 分頁
 3. 選擇 **Add Marketplace**
-4. 輸入：`wilber-chen/MAGI`（或本 repo 的 GitHub 路徑）
+4. 輸入：`weiting-tw/MAGI-System`（或本 repo 的 GitHub 路徑）
 5. 返回 **Discover** 分頁，安裝 `magi-system`
 6. 重啟 Claude Code 即可使用
 
@@ -192,8 +194,8 @@ MAGI 是一個 AI 多模型協作系統，讓三個不同的 AI 模型同時平�
 將 `skills/` 目錄複製到 `~/.claude/skills/magi-system/`：
 
 ```bash
-git clone https://github.com/wilber-chen/MAGI.git
-cp -r MAGI/skills/* ~/.claude/skills/magi-system/
+git clone https://github.com/weiting-tw/MAGI-System.git
+cp -r MAGI-System/skills/* ~/.claude/skills/magi-system/
 ```
 
 ## 前置需求
