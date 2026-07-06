@@ -17,9 +17,6 @@
       "strict": false,
       "skills": [
         "./skills",
-        "./skills/melchior-1",
-        "./skills/balthasar-2",
-        "./skills/casper-3",
         "./skills/magi-brainstorm",
         "./skills/magi-arch",
         "./skills/magi-plan",

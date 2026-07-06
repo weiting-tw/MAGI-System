@@ -449,6 +449,8 @@ async function healthCheck() {
 
 ## 標準 Prompt 模板
 
+> 各機體的詳細分析框架、品質/安全檢查清單與投票原則，見 `references/melchior-1.md`、`references/balthasar-2.md`、`references/casper-3.md`。組裝 prompt 時可視任務類型將對應框架納入。
+
 ### 給 MELCHIOR-1 (Claude Opus) 的 Prompt
 
 ```

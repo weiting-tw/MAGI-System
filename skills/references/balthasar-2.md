@@ -1,8 +1,3 @@
----
-name: balthasar-2
-description: "MAGI 2號機 - 守護者視角分析 (Gemini via MCP)。作為 MAGI 三機平行討論的一員，從品質、可維護性、最佳實踐角度分析任務。觸發條件：MAGI 系統啟動時自動平行調用。"
----
-
 # BALTHASAR-2 - 守護者視角
 
 > 赤木直子作為母親的嚴格要求與保護本能
@@ -96,17 +91,6 @@ REASON: [投票理由，需具體引用分析內容]
 | 有品質問題但不影響功能 | APPROVE + 條件 |
 | 品質問題嚴重、難以維護 | REJECT |
 | 資訊不足無法判斷 | ABSTAIN |
-
-## MCP 調用方式
-
-```javascript
-// 依任務類型調整模型（建議使用 Gemini 3 系列）
-mcp__gemini__ask-gemini({
-  prompt: "[BALTHASAR-2 分析任務]\n角色：守護者...",
-  model: "gemini-3-pro-preview"  // arch/security/plan/brainstorm: gemini-3-pro-preview
-                                 // review/test: gemini-3-flash-preview
-})
-```
 
 ## 與其他 MAGI 的協作
 
