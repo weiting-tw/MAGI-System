@@ -19,7 +19,7 @@ description: "MAGI System - 三機平行共識決策系統，參考新世紀福�
 - ❌ 禁止委派給任何 plugin 的 agent 處理（包括但不限於 oh-my-claudecode、superpowers 等）
 - ❌ 禁止使用非指定的工具
 - ❌ 禁止串行呼叫三機（必須平行）
-- ❌ 禁止串行呼叫 ToolSearch（必須平行）
+- ❌ 禁止分多輪呼叫 ToolSearch（單一 select 一次載入兩個工具）
 
 **必須使用：**
 - ✅ MELCHIOR-1: `Task` tool with `subagent_type="general-purpose"`
@@ -28,11 +28,9 @@ description: "MAGI System - 三機平行共識決策系統，參考新世紀福�
 
 **🔴 嚴格 2-Turn 平行執行協議（不可違反）：**
 
-**Turn 1 — 預載 MCP Tools（兩個 ToolSearch 在同一訊息平行發出）：**
+**Turn 1 — 預載 MCP Tools（單一 ToolSearch 一次載入兩個工具）：**
 ```
-// ⚠️ 這兩個 ToolSearch 必須在「同一個訊息」中發出，確保平行載入
-ToolSearch(query="select:mcp__gemini__ask-gemini")
-ToolSearch(query="select:mcp__codex-cli__ask-codex")
+ToolSearch(query="select:mcp__gemini__ask-gemini,mcp__codex-cli__ask-codex")
 ```
 
 **Turn 2 — 三機平行啟動（三個 tool calls 在同一訊息發出）：**
@@ -45,13 +43,13 @@ mcp__codex-cli__ask-codex(prompt="[CASPER-3] ...", model="...", reasoningEffort=
 
 **❌ 絕對禁止的錯誤做法：**
 ```
-// 錯誤 1: 串行 ToolSearch（浪費 1 turn）
+// 錯誤 1: 分多輪 ToolSearch（浪費 1 turn）
 Turn 1: ToolSearch(gemini)
-Turn 2: ToolSearch(codex)     ← 錯！應在 Turn 1 一起發出
+Turn 2: ToolSearch(codex)     ← 錯！應在 Turn 1 用單一 select 一次載入
 Turn 3: 三機呼叫
 
 // 錯誤 2: 串行三機呼叫（浪費 2 turns）
-Turn 1: ToolSearch x2
+Turn 1: ToolSearch
 Turn 2: Task(MELCHIOR-1)
 Turn 3: mcp__gemini(BALTHASAR-2)  ← 錯！應在 Turn 2 一起發出
 Turn 4: mcp__codex(CASPER-3)
@@ -61,7 +59,7 @@ Turn 4: mcp__codex(CASPER-3)
 
 **✅ 唯一正確做法：**
 ```
-Turn 1: ToolSearch(gemini) + ToolSearch(codex)     ← 平行預載
+Turn 1: ToolSearch(select:gemini,codex)            ← 一次預載
 Turn 2: Task + mcp__gemini + mcp__codex            ← 平行三機
 總共恰好 2 Turns，不多不少
 ```
@@ -156,14 +154,12 @@ MAGI 是三位一體的 AI 決策系統，**三機同時平行分析同一任務
 
 ### 執行步驟
 
-**Step 1 (Turn 1): 平行預載 MCP Tools**
+**Step 1 (Turn 1): 預載 MCP Tools**
 
-在**同一訊息**中發出兩個 ToolSearch，平行載入 Gemini 和 Codex 工具：
+以**單一 ToolSearch** 一次載入 Gemini 和 Codex 工具：
 
 ```javascript
-// ⚠️ 必須在同一訊息中平行發出，不可串行
-ToolSearch(query="select:mcp__gemini__ask-gemini")
-ToolSearch(query="select:mcp__codex-cli__ask-codex")
+ToolSearch(query="select:mcp__gemini__ask-gemini,mcp__codex-cli__ask-codex")
 ```
 
 **Step 2 (Turn 2): 三機平行啟動**

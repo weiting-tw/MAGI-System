@@ -42,7 +42,7 @@ description: "三機(Claude/Gemini/Codex)平行審查計畫，評估完整性、
 - ✅ CASPER-3: `mcp__codex-cli__ask-codex` (先用 ToolSearch 載入)
 
 **執行步驟：**
-1. 先調用 `ToolSearch` 載入 `mcp__gemini__ask-gemini` 和 `mcp__codex-cli__ask-codex`
+1. 先以單一 ToolSearch 載入 MCP 工具：`ToolSearch(query="select:mcp__gemini__ask-gemini,mcp__codex-cli__ask-codex")`
 2. 在**單一訊息**中同時發出三個 tool calls（Task + Gemini + Codex）
 3. 等待三機回應後彙整共識報告
 </MANDATORY>
