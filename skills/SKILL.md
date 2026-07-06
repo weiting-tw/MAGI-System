@@ -86,7 +86,7 @@ MAGI 是三位一體的 AI 決策系統，**三機同時平行分析同一任務
 
 | 代號 | 名稱 | 引擎 | 人格面向 | 分析角度 |
 |------|------|------|----------|----------|
-| 1 號機 | MELCHIOR-1 | Claude Opus 4.5 | 科學家 (創新者) | 架構、可行性、技術深度 |
+| 1 號機 | MELCHIOR-1 | Claude (opus/sonnet) | 科學家 (創新者) | 架構、可行性、技術深度 |
 | 2 號機 | BALTHASAR-2 | Gemini (MCP) | 母親 (守護者) | 品質、可維護性、最佳實踐 |
 | 3 號機 | CASPER-3 | Codex-CLI (MCP) | 直覺 (防護者) | 安全、風險、邊界條件 |
 
@@ -252,13 +252,10 @@ mcp__codex-cli__ask-codex({
 | `haiku` | 快速輕量 | 簡單檢查、快速回應 |
 
 **Gemini (BALTHASAR-2)**
-| 模型 | 特性 | 適用場景 | 狀態 |
-|------|------|----------|------|
-| `gemini-3-pro-preview` | 最新旗艦，強推理能力 | 架構、安全、brainstorm、plan | ⭐ 推薦 |
-| `gemini-3-flash-preview` | Gemini 3 快速版 | 代碼審查、測試 | ⭐ 推薦 |
-| `gemini-2.5-pro` | 穩定版，1M token context | - | ⚠️ 2026-06 停用 |
-| `gemini-2.5-flash` | 快速低延遲 | - | ⚠️ 2026-06 停用 |
-| `gemini-2.5-flash-lite` | 最輕量，大規模處理 | 批量任務 | ⚠️ 2026-07 停用 |
+| 模型 | 特性 | 適用場景 |
+|------|------|----------|
+| `gemini-3-pro-preview` | 旗艦，強推理能力 | 架構、安全、brainstorm、plan |
+| `gemini-3-flash-preview` | Gemini 3 快速版 | 代碼審查、測試 |
 
 **Codex-CLI (CASPER-3)**
 | 模型 | 特性 | 適用場景 |

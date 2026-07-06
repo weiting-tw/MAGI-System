@@ -52,48 +52,9 @@ MAGI is a multi-AI-model collaboration system that runs three different AI model
 
 ## Model Configuration
 
-### Model Selection by Task Type
+Models are selected automatically by task type: deep tasks (architecture / security / plan / brainstorm) use strong-reasoning models, while fast tasks (review / test) use lightweight models.
 
-| Task Type | MELCHIOR-1 (Claude) | BALTHASAR-2 (Gemini) | CASPER-3 (Codex) |
-|-----------|---------------------|---------------------|------------------|
-| **brainstorm** | `opus` | `gemini-3-pro-preview` | `gpt-5.2` + high |
-| **architecture** | `opus` | `gemini-3-pro-preview` | `gpt-5.1-codex-max` + xhigh |
-| **plan** | `opus` | `gemini-3-pro-preview` | `gpt-5.2-codex` + high |
-| **review** | `sonnet` | `gemini-3-flash-preview` | `gpt-5.2-codex` + medium |
-| **security** | `opus` | `gemini-3-pro-preview` | `gpt-5.1-codex-max` + xhigh |
-| **test** | `sonnet` | `gemini-3-flash-preview` | `gpt-5.2-codex` + medium |
-
-### Available Models
-
-**Claude (MELCHIOR-1)**
-| Model | Characteristics |
-|-------|----------------|
-| `opus` | Strongest reasoning, deep analysis |
-| `sonnet` | Balanced performance and speed |
-| `haiku` | Fast and lightweight |
-
-**Gemini (BALTHASAR-2)**
-| Model | Characteristics | Status |
-|-------|----------------|--------|
-| `gemini-3-pro-preview` | Latest flagship, strong reasoning | ⭐ Recommended |
-| `gemini-3-flash-preview` | Gemini 3 fast edition | ⭐ Recommended |
-| `gemini-2.5-pro` | Stable release | ⚠️ Sunset 2026-06 |
-| `gemini-2.5-flash` | Fast, low latency | ⚠️ Sunset 2026-06 |
-
-**Codex-CLI (CASPER-3)**
-| Model | Characteristics |
-|-------|----------------|
-| `gpt-5.1-codex-max` | Strongest reasoning |
-| `gpt-5.2-codex` | Balanced performance (default) |
-| `gpt-5.2` | General purpose |
-
-**reasoningEffort Parameter** (Codex)
-| Level | Use Case |
-|-------|----------|
-| `low` | Quick, simple tasks |
-| `medium` | Standard review tasks |
-| `high` | Deep thinking required |
-| `xhigh` | Complex security/architecture analysis |
+The full "task × model" matrix, the list of available models, and the `reasoningEffort` parameter are maintained in a single place: the "模型設定" (Model Configuration) section of [`skills/SKILL.md`](./skills/SKILL.md).
 
 ## Data Governance
 

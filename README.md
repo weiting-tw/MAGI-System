@@ -52,48 +52,9 @@ MAGI 是一個 AI 多模型協作系統，讓三個不同的 AI 模型同時平�
 
 ## 模型設定
 
-### 依任務類型選擇模型
+三機模型依任務類型自動選擇：深度任務（architecture / security / plan / brainstorm）使用強推理模型，快速任務（review / test）使用輕量模型。
 
-| 任務類型 | MELCHIOR-1 (Claude) | BALTHASAR-2 (Gemini) | CASPER-3 (Codex) |
-|----------|---------------------|---------------------|------------------|
-| **brainstorm** | `opus` | `gemini-3-pro-preview` | `gpt-5.2` + high |
-| **architecture** | `opus` | `gemini-3-pro-preview` | `gpt-5.1-codex-max` + xhigh |
-| **plan** | `opus` | `gemini-3-pro-preview` | `gpt-5.2-codex` + high |
-| **review** | `sonnet` | `gemini-3-flash-preview` | `gpt-5.2-codex` + medium |
-| **security** | `opus` | `gemini-3-pro-preview` | `gpt-5.1-codex-max` + xhigh |
-| **test** | `sonnet` | `gemini-3-flash-preview` | `gpt-5.2-codex` + medium |
-
-### 可用模型
-
-**Claude (MELCHIOR-1)**
-| 模型 | 特性 |
-|------|------|
-| `opus` | 最強推理能力，深度分析 |
-| `sonnet` | 平衡性能與速度 |
-| `haiku` | 快速輕量 |
-
-**Gemini (BALTHASAR-2)**
-| 模型 | 特性 | 狀態 |
-|------|------|------|
-| `gemini-3-pro-preview` | 最新旗艦，強推理能力 | ⭐ 推薦 |
-| `gemini-3-flash-preview` | Gemini 3 快速版 | ⭐ 推薦 |
-| `gemini-2.5-pro` | 穩定版 | ⚠️ 2026-06 停用 |
-| `gemini-2.5-flash` | 快速低延遲 | ⚠️ 2026-06 停用 |
-
-**Codex-CLI (CASPER-3)**
-| 模型 | 特性 |
-|------|------|
-| `gpt-5.1-codex-max` | 最強推理能力 |
-| `gpt-5.2-codex` | 平衡性能（預設） |
-| `gpt-5.2` | 通用模型 |
-
-**reasoningEffort 參數** (Codex)
-| 等級 | 用途 |
-|------|------|
-| `low` | 快速簡單任務 |
-| `medium` | 標準審查任務 |
-| `high` | 需要深度思考 |
-| `xhigh` | 複雜安全/架構分析 |
+完整的「任務 × 模型」對照表、可用模型清單與 `reasoningEffort` 參數，以 [`skills/SKILL.md`](./skills/SKILL.md) 的「模型設定」章節為唯一準則。
 
 ## 資料治理
 
