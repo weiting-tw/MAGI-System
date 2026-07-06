@@ -7,7 +7,7 @@
   "repository": "https://github.com/weiting-tw/MAGI-System",
   "metadata": {
     "description": "MAGI System - AI multi-model parallel consensus decision system inspired by Evangelion",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "plugins": [
     {
