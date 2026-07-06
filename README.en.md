@@ -100,18 +100,12 @@ When CASPER-3 flags `SEVERITY: CRITICAL` and casts `VETO: YES`, the system verdi
 
 **Quorum**: A minimum of 2 valid votes is required to reach a decision.
 
-### Timeout & Degradation
-
-| Unit | Default Timeout | xhigh Mode |
-|------|----------------|------------|
-| MELCHIOR-1 | 180s | 300s |
-| BALTHASAR-2 | 180s | 300s |
-| CASPER-3 | 300s | 480s |
+### Degradation
 
 | Scenario | Handling |
 |----------|----------|
-| 1 unit timeout | Proceed with 2 units |
-| 2 units timeout | Abort analysis |
+| 1 unit unavailable | Proceed with 2 units |
+| 2 units unavailable | Abort analysis |
 | MCP connection failure | Retry once, then degrade |
 
 ## Execution Flow
