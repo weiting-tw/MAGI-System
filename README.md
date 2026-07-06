@@ -146,11 +146,14 @@ MAGI 是一個 AI 多模型協作系統，讓三個不同的 AI 模型同時平�
 
 ### 方式二：手動安裝
 
-將 `skills/` 目錄複製到 `~/.claude/skills/magi-system/`：
+將各 skill 複製到 `~/.claude/skills/`（每個 skill 一個目錄，符合 `~/.claude/skills/<skill-name>/SKILL.md` 結構）：
 
 ```bash
 git clone https://github.com/weiting-tw/MAGI-System.git
-cp -r MAGI-System/skills/* ~/.claude/skills/magi-system/
+mkdir -p ~/.claude/skills/magi
+cp MAGI-System/skills/SKILL.md ~/.claude/skills/magi/
+cp -r MAGI-System/skills/references ~/.claude/skills/magi/
+cp -r MAGI-System/skills/magi-* ~/.claude/skills/
 ```
 
 ## 前置需求

@@ -59,4 +59,4 @@ description: "三機(Claude/Gemini/Codex)平行審查計畫，評估完整性、
 
 ---
 
-請參考 `/magi-system` 了解完整的投票機制與共識報告格式。
+完整的投票機制與共識報告格式，見主 skill `magi`（`skills/SKILL.md`）。

@@ -146,11 +146,14 @@ When CASPER-3 flags `SEVERITY: CRITICAL` and casts `VETO: YES`, the system verdi
 
 ### Option 2: Manual Installation
 
-Copy the `skills/` directory to `~/.claude/skills/magi-system/`:
+Copy each skill into `~/.claude/skills/` (one directory per skill, following the `~/.claude/skills/<skill-name>/SKILL.md` layout):
 
 ```bash
 git clone https://github.com/weiting-tw/MAGI-System.git
-cp -r MAGI-System/skills/* ~/.claude/skills/magi-system/
+mkdir -p ~/.claude/skills/magi
+cp MAGI-System/skills/SKILL.md ~/.claude/skills/magi/
+cp -r MAGI-System/skills/references ~/.claude/skills/magi/
+cp -r MAGI-System/skills/magi-* ~/.claude/skills/
 ```
 
 ## Prerequisites

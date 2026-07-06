@@ -657,7 +657,7 @@ gemini --version
 # 驗證 Codex CLI
 codex --version
 
-# 建議：記錄版本於 .magi/dependencies.json
+# 建議：記錄版本於 ./magi/dependencies.json
 {
   "gemini-cli": "1.x.x",
   "codex-cli": "0.94.x",
@@ -786,4 +786,4 @@ codex --version
 ```
 /magi cancel
 ```
-或刪除 `.magi/state.json`
+或刪除 `./magi/state.json`
