@@ -16,7 +16,7 @@ scripts/check.sh
 It never prompts. A step needing a human aborts non-zero naming the
 prerequisite — see Human prerequisites below.
 
-**Proof it ran**: `scripts/check.sh` exits zero and prints `ok: marketplace.json and N skill paths`. This repo is Markdown skills with no build, so there is no artifact to run.
+**Proof it ran**: `scripts/check.sh` exits zero and prints `ok: .claude-plugin/marketplace.json and N skill paths`. This repo is Markdown skills with no build, so there is no artifact to run.
 
 ## Checks
 
@@ -26,7 +26,8 @@ and which command lists them.
 
 | What | Command |
 | --- | --- |
-| The gate: `marketplace.json` parses; every skill it lists has `SKILL.md` frontmatter with `name` and `description` | `scripts/check.sh` |
+| The gate: `.claude-plugin/marketplace.json` parses; every skill it lists has `SKILL.md` frontmatter with `name` and `description` | `scripts/check.sh` |
+| The marketplace manifest against Claude Code's own schema (needs the `claude` CLI; warns on the ignored `repository` field) | `claude plugin validate .` |
 | Markdown links and the manual-install commands in `README.md` | read by hand against `skills/` |
 
 **A flaky test gets its cause fixed.** A sleep, a retry until green, or a
