@@ -165,7 +165,7 @@ cp -r MAGI-System/skills/magi-* ~/.claude/skills/
 
 ## License
 
-MIT License
+MIT License. See [LICENSE](./LICENSE).
 
 ## Acknowledgments
 

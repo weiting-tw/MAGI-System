@@ -351,13 +351,6 @@ mcp__codex-cli__ask-codex({
 - [ ] 符合組織的資料外傳政策
 - [ ] 了解資料將送往多家 AI 供應商
 
-### 本地模式（規劃中）
-
-未來將支援 `--local` 模式，僅使用本地模型：
-```
-/magi --local review src/auth.ts
-```
-
 ## 降級機制
 
 當某機無法回應（tool call 錯誤、MCP 連線失敗、長時間無結果）時：
@@ -637,40 +630,6 @@ Phase 3: 單機執行（Claude 本機）
 
 > 💡 **設計原則**：MAGI 負責「決策」（多元觀點降低風險），單機負責「執行」（避免衝突）。三機同時實作同一份代碼是多此一舉。
 
-## 供應鏈安全
-
-### 依賴版本管理
-
-為防止供應鏈攻擊，應：
-
-| 項目 | 建議做法 |
-|------|----------|
-| MCP Server 版本 | 鎖定特定版本，定期審計更新 |
-| Skill 來源 | 僅使用官方 Marketplace 或信任來源 |
-| CLI 工具 | 驗證校驗和 (checksum) |
-
-### 完整性驗證
-
-```bash
-# 驗證 Gemini CLI
-gemini --version
-# 驗證 Codex CLI
-codex --version
-
-# 建議：記錄版本於 ./magi/dependencies.json
-{
-  "gemini-cli": "1.x.x",
-  "codex-cli": "0.94.x",
-  "claude-code": "1.x.x"
-}
-```
-
-### 安全更新政策
-
-- 每月檢查 MCP Server 安全更新
-- 重大漏洞 (CVE) 發布後 48 小時內更新
-- 更新前在測試環境驗證
-
 ## 輸出與狀態管理
 
 > ⚠️ **重要**：所有 MAGI 分析結果必須輸出至專案目錄下的 `./magi/`，禁止使用 `/tmp` 或其他系統暫存目錄。
@@ -681,9 +640,8 @@ codex --version
 ./magi/
 ├── state.json                          # 當前執行狀態
 ├── latest-report.md                    # 最新一次共識報告（方便快速查閱）
-├── history/                            # 歷史記錄
-│   └── {YYYY-MM-DD}_{HH-mm}_{task_type}.md   # 完整報告（含三機原始回應）
-└── dependencies.json                   # MCP Server 版本記錄
+└── history/                            # 歷史記錄
+    └── {YYYY-MM-DD}_{HH-mm}_{task_type}.md   # 完整報告（含三機原始回應）
 ```
 
 ### 輸出規則（強制遵守）

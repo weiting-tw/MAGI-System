@@ -165,7 +165,7 @@ cp -r MAGI-System/skills/magi-* ~/.claude/skills/
 
 ## 授權
 
-MIT License
+MIT License，詳見 [LICENSE](./LICENSE)。
 
 ## 致謝
 
