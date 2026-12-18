@@ -68,7 +68,7 @@ retries back off`.
 | Medium | Any other behaviour |
 
 
-**Always-human paths**: `marketplace.json`, `skills/SKILL.md`
+**Always-human paths**: `.claude-plugin/marketplace.json`, `skills/SKILL.md`
 （共識門檻、VETO 與資料分級規則的唯一準則）, and `skills/magi-security/SKILL.md`. A change touching one is never Low.
 
 **Enforced by the forge**: nothing yet — there is no `CODEOWNERS` and `main` has no branch rules.

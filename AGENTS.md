@@ -3,7 +3,7 @@
 Claude Code plugin：以 Markdown skill 實作的三機（Claude / Gemini / Codex）平行共識決策系統，沒有應用程式碼、建置或測試套件。
 
 - 三機模型設定與共識規則以 `skills/SKILL.md` 為唯一準則；README 與各快捷 skill 只引用，不重述。
-- 新增或改名 skill 時，同步更新 `marketplace.json` 的 `skills` 清單。
+- 新增或改名 skill 時，同步更新 `.claude-plugin/marketplace.json` 的 `skills` 清單。
 
 ## Pointers
 
