@@ -22,7 +22,7 @@ description: "MAGI System - 三機平行共識決策系統，參考新世紀福�
 - ❌ 禁止分多輪呼叫 ToolSearch（單一 select 一次載入兩個工具）
 
 **必須使用：**
-- ✅ MELCHIOR-1: `Task` tool with `subagent_type="general-purpose"`
+- ✅ MELCHIOR-1: Claude 子代理工具（`Task`；新版 Claude Code 中名為 `Agent`，以環境實際提供者為準）with `subagent_type="general-purpose"`
 - ✅ BALTHASAR-2: `mcp__gemini__ask-gemini` (先用 ToolSearch 載入)
 - ✅ CASPER-3: `mcp__codex-cli__ask-codex` (先用 ToolSearch 載入)
 
@@ -37,7 +37,7 @@ ToolSearch(query="select:mcp__gemini__ask-gemini,mcp__codex-cli__ask-codex")
 ```
 // ⚠️ 這三個 tool calls 必須在「同一個訊息」中發出，確保平行執行
 Task(subagent_type="general-purpose", model="opus", prompt="[MELCHIOR-1] ...")
-mcp__gemini__ask-gemini(prompt="[BALTHASAR-2] ...")
+mcp__gemini__ask-gemini(prompt="[BALTHASAR-2] ...", model="...")
 mcp__codex-cli__ask-codex(prompt="[CASPER-3] ...", model="...", reasoningEffort="...")
 ```
 
@@ -175,7 +175,8 @@ Task(
 )
 
 mcp__gemini__ask-gemini({
-  prompt: "[BALTHASAR-2 分析任務] ..."
+  prompt: "[BALTHASAR-2 分析任務] ...",
+  model: "gemini-3-pro-preview"  // 依「模型設定」表；不帶 model 時工具會用自己的預設（gemini-2.5-pro）
 })
 
 mcp__codex-cli__ask-codex({
@@ -360,6 +361,7 @@ mcp__codex-cli__ask-codex({
 | 1 機失效 | 標記為 UNAVAILABLE，以 2 機進行投票 |
 | 2 機失效 | 中止分析，報告錯誤 |
 | MCP 連線失敗 | 嘗試重試 1 次，失敗則降級 |
+| Turn 1 的 ToolSearch 找不到某個 MCP 工具 | 直接標記該機為 UNAVAILABLE 並降級，不改用其他 agent 或工具頂替（頂替會讓三機退化成同一引擎） |
 
 > 📝 **注意**：`reasoningEffort: xhigh` 時 CASPER-3 可能需要數分鐘才回覆，屬正常現象，不要提前放棄或改用其他工具替代。
 
@@ -386,24 +388,23 @@ mcp__codex-cli__ask-codex({
 
 > 各機體的詳細分析框架、品質/安全檢查清單與投票原則，見 `references/melchior-1.md`、`references/balthasar-2.md`、`references/casper-3.md`。組裝 prompt 時可視任務類型將對應框架納入。
 
-### 給 MELCHIOR-1 (Claude Opus) 的 Prompt
+### 共用 Prompt 模板
+
+三機使用同一模板，只替換 `{MACHINE}`、`{role}` 與分析角度（見下表）。
 
 ```
-[MAGI SYSTEM - MELCHIOR-1 分析]
-角色：科學家（創新者）- 專注架構、可行性、技術深度
+[MAGI SYSTEM - {MACHINE} 分析]
+角色：{role}
 
 任務類型：{task_type}
 任務描述：{task_description}
 相關檔案：{files}
 
 請從以下角度分析：
-1. 架構合理性與技術選型
-2. 實現可行性與複雜度
-3. 擴展性與未來維護
-4. 創新機會與替代方案
+{angles}
 
 輸出格式：
-## MELCHIOR-1 分析報告
+## {MACHINE} 分析報告
 ### 觀點摘要
 [2-3 句核心觀點]
 
@@ -419,73 +420,13 @@ CONFIDENCE: [HIGH/MEDIUM/LOW]
 REASON: [投票理由]
 ```
 
-### 給 BALTHASAR-2 (Gemini) 的 Prompt
+| {MACHINE} | {role} | {angles} |
+|-----------|--------|----------|
+| MELCHIOR-1 (Claude) | 科學家（創新者）- 專注架構、可行性、技術深度 | 1. 架構合理性與技術選型 2. 實現可行性與複雜度 3. 擴展性與未來維護 4. 創新機會與替代方案 |
+| BALTHASAR-2 (Gemini) | 母親（守護者）- 專注品質、可維護性、最佳實踐 | 1. 代碼品質與一致性 2. 可維護性與可讀性 3. 測試覆蓋與可測試性 4. 最佳實踐遵循程度 |
+| CASPER-3 (Codex-CLI) | 直覺（防護者）- 專注安全、風險、邊界條件 | 1. 安全漏洞與風險 2. 邊界條件與異常處理 3. 依賴安全與供應鏈風險 4. 合規性與最佳安全實踐 |
 
-```
-[MAGI SYSTEM - BALTHASAR-2 分析]
-角色：母親（守護者）- 專注品質、可維護性、最佳實踐
-
-任務類型：{task_type}
-任務描述：{task_description}
-相關檔案：{files}
-
-請從以下角度分析：
-1. 代碼品質與一致性
-2. 可維護性與可讀性
-3. 測試覆蓋與可測試性
-4. 最佳實踐遵循程度
-
-輸出格式：
-## BALTHASAR-2 分析報告
-### 觀點摘要
-[2-3 句核心觀點]
-
-### 詳細分析
-[分點列出發現]
-
-### 建議
-[具體可執行建議]
-
-### 投票
-VOTE: [APPROVE/REJECT/ABSTAIN]
-CONFIDENCE: [HIGH/MEDIUM/LOW]
-REASON: [投票理由]
-```
-
-### 給 CASPER-3 (Codex-CLI) 的 Prompt
-
-```
-[MAGI SYSTEM - CASPER-3 分析]
-角色：直覺（防護者）- 專注安全、風險、邊界條件
-
-任務類型：{task_type}
-任務描述：{task_description}
-相關檔案：{files}
-
-請從以下角度分析：
-1. 安全漏洞與風險
-2. 邊界條件與異常處理
-3. 依賴安全與供應鏈風險
-4. 合規性與最佳安全實踐
-
-輸出格式：
-## CASPER-3 分析報告
-### 觀點摘要
-[2-3 句核心觀點]
-
-### 詳細分析
-[分點列出發現]
-SEVERITY: [CRITICAL/HIGH/MEDIUM/LOW] (每個問題標註)
-
-### 建議
-[具體可執行建議]
-
-### 投票
-VOTE: [APPROVE/REJECT/ABSTAIN]
-CONFIDENCE: [HIGH/MEDIUM/LOW]
-REASON: [投票理由]
-VETO: [YES/NO] (僅 CRITICAL 問題時為 YES)
-```
+**CASPER-3 額外格式**：「詳細分析」中每個問題標註 `SEVERITY: [CRITICAL/HIGH/MEDIUM/LOW]`，「投票」末尾加一行 `VETO: [YES/NO]`（僅 CRITICAL 問題時為 YES）。
 
 ## 共識報告格式（強制遵守）
 
