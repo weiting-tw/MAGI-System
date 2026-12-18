@@ -21,41 +21,19 @@ description: "三機(Claude/Gemini/Codex)平行分析創意，評估可行性、
 
 | 機體 | 引擎 | 分析重點 |
 |------|------|----------|
-| MELCHIOR-1 | Claude Opus | 創新可行性、技術選型 |
+| MELCHIOR-1 | Claude | 創新可行性、技術選型 |
 | BALTHASAR-2 | Gemini | 實作可維護性、團隊匹配度 |
-| CASPER-3 | Codex/GPT | 安全風險、合規性要求 |
+| CASPER-3 | Codex | 安全風險、合規性要求 |
 
 ---
 
-## 🚨 強制執行規則
+## 執行方式
 
-<MANDATORY>
-執行此指令時，必須嚴格遵守以下規則：
+此指令只決定任務類型為 `brainstorm`，執行規則不在此重述，以主 skill `magi` 為準：
 
-**禁止事項：**
-- ❌ 禁止委派給其他 agent 處理
-- ❌ 禁止使用非指定的工具
-
-**必須使用：**
-- ✅ MELCHIOR-1: `Task` tool with `subagent_type="general-purpose"`, `model="opus"`
-- ✅ BALTHASAR-2: `mcp__gemini__ask-gemini` (先用 ToolSearch 載入)
-- ✅ CASPER-3: `mcp__codex-cli__ask-codex` (先用 ToolSearch 載入)
-
-**執行步驟：**
-1. 先以單一 ToolSearch 載入 MCP 工具：`ToolSearch(query="select:mcp__gemini__ask-gemini,mcp__codex-cli__ask-codex")`
-2. 在**單一訊息**中同時發出三個 tool calls（Task + Gemini + Codex）
-3. 等待三機回應後彙整共識報告
-</MANDATORY>
-
----
-
-## 模型設定（brainstorm 任務）
-
-| 機體 | 模型 | 參數 |
-|------|------|------|
-| MELCHIOR-1 | `opus` | - |
-| BALTHASAR-2 | `gemini-3-pro-preview` | - |
-| CASPER-3 | `gpt-5.2` | `reasoningEffort: "high"` |
+1. 呼叫 `magi` skill（plugin 安裝時名稱可能帶 `magi-system:` 前綴），任務類型 `brainstorm`，參數為使用者輸入。
+2. 依主 skill 的「強制執行規則」平行啟動三機；模型與 `reasoningEffort` 取其「模型設定」表中 `brainstorm` 那一列。
+3. 尚未載入主 skill 前，不要自行啟動任何分析。
 
 ---
 
