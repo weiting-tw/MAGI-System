@@ -72,6 +72,7 @@ retries back off`.
 （共識門檻、VETO 與資料分級規則的唯一準則）, and `skills/magi-security/SKILL.md`. A change touching one is never Low.
 
 **Enforced by the forge**: nothing yet — there is no `CODEOWNERS` and `main` has no branch rules.
+The `check` workflow (`.github/workflows/check.yml`) runs `scripts/check.sh` on every pull request and on pushes to `main`, but it blocks a merge only once branch rules require it.
 The tier names the risk; only that enforcement decides how many approvals
 a merge needs.
 

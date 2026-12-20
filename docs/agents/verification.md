@@ -26,7 +26,7 @@ and which command lists them.
 
 | What | Command |
 | --- | --- |
-| The gate: `.claude-plugin/marketplace.json` parses; every skill it lists has `SKILL.md` frontmatter with `name` and `description` | `scripts/check.sh` |
+| The gate: `.claude-plugin/marketplace.json` parses; every skill it lists has `SKILL.md` frontmatter with `name` and `description`. CI runs it as the `check` workflow on every pull request | `scripts/check.sh` |
 | The marketplace manifest against Claude Code's own schema (needs the `claude` CLI; warns on the ignored `repository` field) | `claude plugin validate .` |
 | Markdown links and the manual-install commands in `README.md` | read by hand against `skills/` |
 
