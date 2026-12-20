@@ -186,7 +186,7 @@ mcp__codex-cli__ask-codex({
 })
 ```
 
-> 🔴 **總共恰好 2 Turns。任何超過 2 Turns 的執行方式都是錯誤的。**
+> 🔴 **總共恰好 2 Turns。任何超過 2 Turns 的執行方式都是錯誤的。**（唯一例外：收齊回覆後，CASPER-3 輸出前後矛盾時的一次追問，見「加權否決權」）
 
 **Step 3: 收集分析結果**
 
@@ -292,9 +292,35 @@ mcp__codex-cli__ask-codex({
 | CASPER-3 輸出 | 判定 |
 |----------------|------|
 | `VETO: YES`，且「詳細分析」中至少一項標 `SEVERITY: CRITICAL` | VETO 成立 → `🚫 REJECTED (CASPER-3 VETO)` |
-| 至少一項 `SEVERITY: CRITICAL`，但 `VETO` 為 NO、缺漏或無法解析 | 視為 VETO 成立（安全優先），並在「分歧點」註明 CASPER-3 輸出不一致 |
+| 至少一項 `SEVERITY: CRITICAL`，但 `VETO` 為 NO、缺漏或無法解析 | 輸出前後矛盾：先追問 CASPER-3 一次（見下方「矛盾時追問」），依回答判定 |
 | `VETO: YES`，但沒有任何 `SEVERITY: CRITICAL` | VETO 無效，照一般票數計算，並在「分歧點」註明 |
 | 最高只到 `SEVERITY: HIGH` | 不觸發 VETO；CASPER-3 依投票原則投 REJECT，照一般票數與風險門檻計算 |
+
+#### 矛盾時追問
+
+CASPER-3 標了 `SEVERITY: CRITICAL` 卻沒有寫 `VETO: YES` 時，收齊三機回覆後、彙整共識前，再呼叫 `mcp__codex-cli__ask-codex` **一次**，沿用原本的 `model` 與 `reasoningEffort`。Codex 不保留前一次對話，所以 prompt 要附上它原本的完整回覆：
+
+```
+[MAGI SYSTEM - CASPER-3 追問]
+你上一次的回覆如下：
+{CASPER-3 原始回覆}
+
+你把以下問題標為 SEVERITY: CRITICAL，卻沒有寫 VETO: YES：
+{CRITICAL 問題清單}
+
+請擇一回答，只輸出以下欄位：
+VETO: [YES/NO]
+SEVERITY_CHANGES: [若改判嚴重度，逐項寫「問題 → 新等級」；沒有改判寫「無」]
+VETO_REASON: [YES 時寫否決理由；NO 時寫為什麼這些問題不構成否決]
+```
+
+| 追問結果 | 判定 |
+|----------|------|
+| `VETO: YES` | VETO 成立 → `🚫 REJECTED (CASPER-3 VETO)`，理由用追問的 `VETO_REASON` |
+| `VETO: NO`，且 `SEVERITY_CHANGES` 把所有 CRITICAL 問題都降到 HIGH 以下，並寫了理由 | VETO 不成立，以改判後的嚴重度照一般票數與風險門檻計算；「分歧點」寫明 CASPER-3 改判了哪些問題與理由 |
+| `VETO: NO` 但仍有 CRITICAL 問題、沒寫理由、回覆無法解析，或呼叫失敗 | 視為 VETO 成立（安全優先），「分歧點」註明追問後仍矛盾或無回應 |
+
+追問只做一次，不再追第二次；這一次呼叫是「嚴格 2-Turn」協議之外唯一允許的額外呼叫。歷史記錄檔在「CASPER-3 原始回應」後面附上追問的 prompt 與回覆。
 
 VETO 成立時：
 - 共識報告必須顯示「VETO 說明」區塊，寫出理由與解除條件（要修掉哪幾個 CRITICAL 問題）
