@@ -287,7 +287,19 @@ mcp__codex-cli__ask-codex({
 
 ### 加權否決權
 
-**安全一票否決**：當 CASPER-3 標記 `SEVERITY: CRITICAL` 時，即使其他兩機同意，也必須暫停。
+**安全一票否決**：CASPER-3 的 VETO 成立時，共識結果直接判定為 `🚫 REJECTED (CASPER-3 VETO)`，不論票數（即使另外兩機都投 APPROVE）。
+
+| CASPER-3 輸出 | 判定 |
+|----------------|------|
+| `VETO: YES`，且「詳細分析」中至少一項標 `SEVERITY: CRITICAL` | VETO 成立 → `🚫 REJECTED (CASPER-3 VETO)` |
+| 至少一項 `SEVERITY: CRITICAL`，但 `VETO` 為 NO、缺漏或無法解析 | 視為 VETO 成立（安全優先），並在「分歧點」註明 CASPER-3 輸出不一致 |
+| `VETO: YES`，但沒有任何 `SEVERITY: CRITICAL` | VETO 無效，照一般票數計算，並在「分歧點」註明 |
+| 最高只到 `SEVERITY: HIGH` | 不觸發 VETO；CASPER-3 依投票原則投 REJECT，照一般票數與風險門檻計算 |
+
+VETO 成立時：
+- 共識報告必須顯示「VETO 說明」區塊，寫出理由與解除條件（要修掉哪幾個 CRITICAL 問題）
+- 不執行任何行動項目；解決 CRITICAL 問題後重新發起 MAGI 投票
+- 此規則適用所有任務類型（包含 `security`），README、`references/casper-3.md` 與各快捷 skill 皆以本節為準
 
 ### 投票結果
 
@@ -373,7 +385,7 @@ mcp__codex-cli__ask-codex({
 |----------|----------|
 | VOTE | 必須為 APPROVE/REJECT/ABSTAIN 之一，無法解析時視為 ABSTAIN |
 | CONFIDENCE | 必須為 HIGH/MEDIUM/LOW 之一 |
-| VETO | 僅 CASPER-3 的 VETO 有效，且僅在標記 CRITICAL 問題時可為 YES |
+| VETO | 僅 CASPER-3 的 VETO 有效；是否成立依「加權否決權」判定表 |
 | REASON | 不可為空 |
 
 ### Prompt Injection 防護

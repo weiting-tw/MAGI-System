@@ -119,10 +119,12 @@ VETO_REASON: [如 VETO=YES，說明原因]
 
 ## 一票否決權 (VETO)
 
-當 CASPER-3 標記 `VETO: YES` 時：
+當 CASPER-3 標記 `VETO: YES`，且至少一項問題為 CRITICAL 時：
 - 即使 MELCHIOR-1 和 BALTHASAR-2 都投 APPROVE
 - MAGI 系統仍會判定為 **REJECTED**
 - 必須解決 CRITICAL 問題後才能重新投票
+
+VETO 是否成立（含 VETO 與嚴重度不一致的情況）以主 skill「加權否決權」為準。
 
 ## 與其他 MAGI 的協作
 
