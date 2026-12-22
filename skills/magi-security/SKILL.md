@@ -28,7 +28,7 @@ description: "三機(Claude/Gemini/Codex)平行安全審查，掃描OWASP漏洞�
 
 ## ⚠️ 特別注意
 
-此任務類型下，**CASPER-3 的 VETO 權重更高**。任何 CRITICAL 或 HIGH 安全問題都會觸發深度審查。
+此任務類型的 CASPER-3 使用 `security` 列的模型與 `reasoningEffort: xhigh` 做深度分析，回覆可能需要數分鐘。VETO 規則與其他任務類型相同，以主 skill「加權否決權」為準：只有 `SEVERITY: CRITICAL` 會觸發 VETO；HIGH 問題由 CASPER-3 投 REJECT，照一般票數與風險門檻計算。
 
 ---
 
