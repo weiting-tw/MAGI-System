@@ -82,7 +82,7 @@ CASPER-3 是 MAGI 三機平行分析系統的第三號機，由 **Codex-CLI (via
 1. **[安全問題 1]**
    - 位置：[file:line]
    - 類型：[OWASP 分類]
-   - 嚴重度：**[CRITICAL/HIGH/MEDIUM/LOW]**
+   - SEVERITY: [CRITICAL/HIGH/MEDIUM/LOW]
    - 影響：[潛在攻擊情境]
    - 修復建議：[具體修復方式]
    - 參考：[CVE/CWE 編號]

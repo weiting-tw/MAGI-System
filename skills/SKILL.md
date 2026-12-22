@@ -31,7 +31,7 @@ description: "MAGI System - 三機平行共識決策系統，參考新世紀福�
 **Turn 1 — 預載 MCP Tools（單一 ToolSearch 一次載入兩個工具），同一訊息寫入 `./magi/state.json`：**
 ```
 ToolSearch(query="select:mcp__gemini__ask-gemini,mcp__codex-cli__ask-codex")
-Write("./magi/state.json", {"active": true, "status": "running", ...})  // 格式見「狀態檔案」
+Bash("mkdir -p ./magi && cat > ./magi/state.json <<'MAGI_STATE_EOF' ...")  // 內容與寫法見「狀態檔案」
 ```
 
 **Turn 2 — 三機平行啟動（三個 tool calls 在同一訊息發出）：**
@@ -55,14 +55,15 @@ Turn 2: Task(MELCHIOR-1)
 Turn 3: mcp__gemini(BALTHASAR-2)  ← 錯！應在 Turn 2 一起發出
 Turn 4: mcp__codex(CASPER-3)
 
-// 錯誤 3: 任何超過 2 Turns 的執行方式
+// 錯誤 3: 任何超過 2 Turns 的執行方式（「加權否決權」的一次追問除外）
 ```
 
 **✅ 唯一正確做法：**
 ```
-Turn 1: ToolSearch(select:gemini,codex) + Write(state.json)  ← 一次預載，標記執行中
-Turn 2: Task + mcp__gemini + mcp__codex                       ← 平行三機
+Turn 1: ToolSearch(select:gemini,codex) + Bash(寫 state.json)  ← 一次預載，標記執行中
+Turn 2: Task + mcp__gemini + mcp__codex                        ← 平行三機
 總共恰好 2 Turns，不多不少
+唯一例外：收齊三機回覆後，CASPER-3 輸出前後矛盾時必須再追問它一次（見「加權否決權」）
 ```
 </MANDATORY>
 
@@ -161,11 +162,15 @@ MAGI 是三位一體的 AI 決策系統，**三機同時平行分析同一任務
 
 ```javascript
 ToolSearch(query="select:mcp__gemini__ask-gemini,mcp__codex-cli__ask-codex")
-Write("./magi/state.json", {
+Bash(`mkdir -p ./magi && cat > ./magi/state.json <<'MAGI_STATE_EOF'
+{
   "active": true, "status": "running",
   "task_type": "review", "task_description": "...", "started_at": "ISO-timestamp"
-})
+}
+MAGI_STATE_EOF`)
 ```
+
+`task_description` 寫入前先依「自動遮蔽」規則遮蔽。
 
 **Step 2 (Turn 2): 三機平行啟動**
 
@@ -217,7 +222,7 @@ mcp__codex-cli__ask-codex({
    - `latest-report.md`：快速查閱用，只存共識報告
    - `history/*.md`：完整存檔用，保留三機原始回應不截斷
 
-2. **更新 `./magi/state.json`**：寫入三機投票、`consensus`、`risk_level`，並設 `"active": false`、`"status": "completed"`、`finished_at`
+2. **更新 `./magi/state.json`**（寫法見「狀態檔案」）：寫入三機投票、`consensus`、`risk_level`，並設 `"active": false`、`"status": "completed"`、`finished_at`
 
 3. **將行動項目建立為 Tasks**
    - 對報告中每個行動項目呼叫 `TaskCreate`
@@ -314,9 +319,11 @@ mcp__codex-cli__ask-codex({
 
 **安全一票否決**：CASPER-3 的 VETO 成立時，共識結果直接判定為 `🚫 REJECTED (CASPER-3 VETO)`，不論票數（即使另外兩機都投 APPROVE）。
 
+下表的「標 `SEVERITY: CRITICAL`」看的是意思，不是字面格式：CASPER-3 回覆中任何一個具體問題被評為 CRITICAL 都算，不論寫在哪個段落（例如「詳細分析」或「安全風險」），也不論寫成 `SEVERITY: CRITICAL`、`嚴重度：CRITICAL` 或 `[CRITICAL]`。只是統計數量（例如 `CRITICAL: 0`）或說明等級定義的文字不算，`RISK_LEVEL` 也不算。
+
 | CASPER-3 輸出 | 判定 |
 |----------------|------|
-| `VETO: YES`，且「詳細分析」中至少一項標 `SEVERITY: CRITICAL` | VETO 成立 → `🚫 REJECTED (CASPER-3 VETO)` |
+| `VETO: YES`，且至少一項標 `SEVERITY: CRITICAL` | VETO 成立 → `🚫 REJECTED (CASPER-3 VETO)` |
 | 至少一項 `SEVERITY: CRITICAL`，但 `VETO` 為 NO、缺漏或無法解析 | 輸出前後矛盾：先追問 CASPER-3 一次（見下方「矛盾時追問」），依回答判定 |
 | `VETO: YES`，但沒有任何 `SEVERITY: CRITICAL` | VETO 無效，照一般票數計算，並在「分歧點」註明 |
 | 最高只到 `SEVERITY: HIGH` | 不觸發 VETO；CASPER-3 依投票原則投 REJECT，照一般票數與風險門檻計算 |
@@ -412,13 +419,13 @@ Turn 2 送出三機 prompt 之前，主 skill 必須先逐段檢查要放進 pro
 
 1. **同值同佔位符**：同一個原始值在三份 prompt 與整段內容中一律換成同一個佔位符，讓三機仍能看出「這兩處是同一把 key」
 2. **三機拿到相同內容**：MELCHIOR-1 雖然也是 Claude，仍送遮蔽後的版本，確保三機分析的輸入一致
-3. **對照表只留在對話中**：佔位符與原值的對照不寫入 prompt、`./magi/` 的任何檔案或共識報告；報告與歷史記錄保留佔位符
+3. **對照表只留在對話中**：佔位符與原值的對照不寫入 prompt、`./magi/` 的任何檔案或共識報告；報告、歷史記錄與 `state.json` 的 `task_description` 一律寫遮蔽後的版本。`state.json` 在 Turn 1 就會寫入，所以任務描述要在那之前先遮蔽
 4. **有遮蔽的檔案不給路徑**：Gemini 與 Codex 的 CLI 能直接讀本機檔案，若只給路徑，它們讀到的是未遮蔽的原檔。檔案內有遮蔽項目時，`{files}` 改放遮蔽後的節錄，不放該檔路徑
 5. **拿不準就遮**：無法判斷是否為敏感值時，視為敏感值處理
 
 遮蔽完成後：
 
-- 內容屬於「資料分級」的 **CONFIDENTIAL** 或 **RESTRICTED**（例如客戶資料、個資清單、金融或醫療紀錄）時，遮蔽不足以讓它可以外送：**停止，不送出三機 prompt**，告訴使用者原因，請對方改提供去識別化的範例
+- 內容屬於「資料分級」的 **CONFIDENTIAL** 或 **RESTRICTED**（例如客戶資料、個資清單、金融或醫療紀錄）時，遮蔽不足以讓它可以外送：**停止，不送出三機 prompt**，告訴使用者原因，請對方改提供去識別化的範例。已經寫過 `state.json` 時，把它標為 `aborted`，並把 `task_description` 換成 `[未記錄]`（見「狀態檔案」）；還沒寫就不要寫
 - 共識報告的「已遮蔽」欄寫出類別與數量，例如 `API_KEY×2、EMAIL×1`，不列原值；沒有遮蔽任何內容時寫「無」
 - 歷史記錄檔的開頭資訊加上同樣一行
 </MANDATORY>
@@ -441,7 +448,7 @@ Turn 2 送出三機 prompt 之前，主 skill 必須先逐段檢查要放進 pro
 | 情況 | 處理方式 |
 |------|----------|
 | 1 機失效 | 標記為 UNAVAILABLE，以 2 機進行投票，門檻見「只剩兩機時的門檻」 |
-| 2 機失效 | 中止分析，報告錯誤 |
+| 2 機失效 | 中止分析，報告錯誤，並把 `state.json` 標為 `aborted`（見「狀態檔案」） |
 | MCP 連線失敗 | 嘗試重試 1 次，失敗則降級 |
 | Turn 1 的 ToolSearch 找不到某個 MCP 工具 | 直接標記該機為 UNAVAILABLE 並降級，不改用其他 agent 或工具頂替（頂替會讓三機退化成同一引擎） |
 
@@ -566,7 +573,7 @@ REASON: [投票理由]
 ║ 2. [🔴高/🟡中/🟢低] {action_2}                               ║
 ║ 3. [🔴高/🟡中/🟢低] {action_3}                               ║
 ╠══════════════════════════════════════════════════════════════╣
-║ 🚨 VETO 說明 (僅當 CASPER-3 VETO=YES 時顯示):                 ║
+║ 🚨 VETO 說明 (僅當 VETO 成立時顯示):                          ║
 ║ • 理由: {veto_reason}                                        ║
 ║ • 解除條件: {conditions_to_lift_veto}                        ║
 ╠══════════════════════════════════════════════════════════════╣
@@ -587,7 +594,7 @@ REASON: [投票理由]
 | 共識要點 | **必須顯示** |
 | 分歧點 | 有分歧時顯示 |
 | 行動項目 | **必須顯示**（即使為空也要說明「無行動項目」） |
-| VETO 說明 | 僅當 CASPER-3 VETO=YES 時顯示 |
+| VETO 說明 | 僅當 VETO 成立時顯示（依「加權否決權」判定，含追問後仍矛盾而視為成立的情況） |
 | 下一步 | **必須顯示** |
 
 ### 投票符號規範
@@ -730,15 +737,29 @@ Phase 3: 單機執行（Claude 本機）
 
 ### 狀態檔案
 
-主要狀態：`./magi/state.json`，記錄最近一次分析。只有下列三個時間點會寫入：
+主要狀態：`./magi/state.json`，記錄最近一次分析。只有下列四個時間點會寫入：
 
 | 時間點 | 寫入內容 |
 |--------|----------|
 | Step 1（Turn 1） | 覆蓋整個檔案：`active: true`、`status: "running"`、任務類型與描述、`started_at` |
 | Step 4（報告寫完後） | 補上 `votes`、`consensus`、`risk_level`、`finished_at`，改為 `active: false`、`status: "completed"` |
+| 分析中止（2 機失效，或內容屬 CONFIDENTIAL / RESTRICTED 而不送出） | 改為 `active: false`、`status: "aborted"`，補上 `aborted_at` 與 `abort_reason`（一句話，不含敏感內容） |
 | `/magi cancel` | 改為 `active: false`、`status: "cancelled"`，補上 `cancelled_at`（見「取消執行」） |
 
-`status` 只會是 `running`、`completed`、`cancelled` 之一。分析途中被使用者中斷（例如按 Esc）或對話結束時，檔案會停在 `running`，下次 `/magi` 開新分析時直接覆蓋。
+**寫法**：每次都用 Bash 的 heredoc 覆寫整個檔案，不用 Write。Claude Code 的 Write 不能覆寫這次對話還沒讀過的檔案，第二次執行 `/magi` 時會失敗，而先讀檔會多花一個 Turn。
+
+```bash
+mkdir -p ./magi && cat > ./magi/state.json <<'MAGI_STATE_EOF'
+{ ...完整的 JSON... }
+MAGI_STATE_EOF
+```
+
+- 結尾標記要加單引號，內容才不會被 shell 展開
+- 字串值依 JSON 規則跳脫，換行寫成 `\n`，每個值都維持在同一行
+- `task_description` 寫遮蔽後的版本（見「自動遮蔽」）
+- 寫入失敗時不重試，也不中止分析，在共識報告後面用一句話告訴使用者
+
+`status` 只會是 `running`、`completed`、`aborted`、`cancelled` 之一。分析途中被使用者中斷（例如按 Esc）或對話結束時，檔案會停在 `running`，下次 `/magi` 開新分析時直接覆蓋。
 
 完成後的範例：
 
@@ -794,7 +815,7 @@ Phase 3: 單機執行（Claude 本機）
 
 1. 讀取 `./magi/state.json`
 2. 檔案不存在，或 `active` 為 `false`：回覆「目前沒有執行中的 MAGI 分析」，結束
-3. `active` 為 `true`：寫回 `active: false`、`status: "cancelled"`、`cancelled_at`，其餘欄位保留
+3. `active` 為 `true`：依「狀態檔案」的寫法寫回 `active: false`、`status: "cancelled"`、`cancelled_at`，其餘欄位保留
 4. 告訴使用者已取消哪一次分析（任務類型、描述、開始時間），並說明已送出的 Gemini / Codex 請求可能仍會在對方服務跑完，但結果不會被計票
 5. 不寫 `latest-report.md`、不寫 `history/`、不建立 Tasks；`latest-report.md` 保留的是上一次完成的分析
 
