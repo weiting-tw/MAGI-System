@@ -28,9 +28,10 @@ description: "MAGI System - 三機平行共識決策系統，參考新世紀福�
 
 **🔴 嚴格 2-Turn 平行執行協議（不可違反）：**
 
-**Turn 1 — 預載 MCP Tools（單一 ToolSearch 一次載入兩個工具）：**
+**Turn 1 — 預載 MCP Tools（單一 ToolSearch 一次載入兩個工具），同一訊息寫入 `./magi/state.json`：**
 ```
 ToolSearch(query="select:mcp__gemini__ask-gemini,mcp__codex-cli__ask-codex")
+Write("./magi/state.json", {"active": true, "status": "running", ...})  // 格式見「狀態檔案」
 ```
 
 **Turn 2 — 三機平行啟動（三個 tool calls 在同一訊息發出）：**
@@ -59,8 +60,8 @@ Turn 4: mcp__codex(CASPER-3)
 
 **✅ 唯一正確做法：**
 ```
-Turn 1: ToolSearch(select:gemini,codex)            ← 一次預載
-Turn 2: Task + mcp__gemini + mcp__codex            ← 平行三機
+Turn 1: ToolSearch(select:gemini,codex) + Write(state.json)  ← 一次預載，標記執行中
+Turn 2: Task + mcp__gemini + mcp__codex                       ← 平行三機
 總共恰好 2 Turns，不多不少
 ```
 </MANDATORY>
@@ -156,10 +157,14 @@ MAGI 是三位一體的 AI 決策系統，**三機同時平行分析同一任務
 
 **Step 1 (Turn 1): 預載 MCP Tools**
 
-以**單一 ToolSearch** 一次載入 Gemini 和 Codex 工具：
+以**單一 ToolSearch** 一次載入 Gemini 和 Codex 工具，並在**同一訊息**寫入 `./magi/state.json`，標記這次分析開始（覆蓋舊檔，格式見「狀態檔案」）：
 
 ```javascript
 ToolSearch(query="select:mcp__gemini__ask-gemini,mcp__codex-cli__ask-codex")
+Write("./magi/state.json", {
+  "active": true, "status": "running",
+  "task_type": "review", "task_description": "...", "started_at": "ISO-timestamp"
+})
 ```
 
 **Step 2 (Turn 2): 三機平行啟動**
@@ -212,13 +217,15 @@ mcp__codex-cli__ask-codex({
    - `latest-report.md`：快速查閱用，只存共識報告
    - `history/*.md`：完整存檔用，保留三機原始回應不截斷
 
-2. **將行動項目建立為 Tasks**
+2. **更新 `./magi/state.json`**：寫入三機投票、`consensus`、`risk_level`，並設 `"active": false`、`"status": "completed"`、`finished_at`
+
+3. **將行動項目建立為 Tasks**
    - 對報告中每個行動項目呼叫 `TaskCreate`
    - subject 格式：`[MAGI-{#}] {行動項目描述}`
    - description 包含：優先級、來源機體、具體內容
    - 設定 activeForm（如：`正在執行 MAGI 行動項目 1`）
 
-3. **後續用戶說「執行項目 N」時**
+4. **後續用戶說「執行項目 N」時**
    - 先 `Read ./magi/latest-report.md` 恢復完整 context
    - 再 `TaskGet` 取得對應的行動項目細節
    - 然後執行
@@ -701,24 +708,37 @@ Phase 3: 單機執行（Claude 本機）
 
 ### 狀態檔案
 
-主要狀態：`./magi/state.json`
+主要狀態：`./magi/state.json`，記錄最近一次分析。只有下列三個時間點會寫入：
+
+| 時間點 | 寫入內容 |
+|--------|----------|
+| Step 1（Turn 1） | 覆蓋整個檔案：`active: true`、`status: "running"`、任務類型與描述、`started_at` |
+| Step 4（報告寫完後） | 補上 `votes`、`consensus`、`risk_level`、`finished_at`，改為 `active: false`、`status: "completed"` |
+| `/magi cancel` | 改為 `active: false`、`status: "cancelled"`，補上 `cancelled_at`（見「取消執行」） |
+
+`status` 只會是 `running`、`completed`、`cancelled` 之一。分析途中被使用者中斷（例如按 Esc）或對話結束時，檔案會停在 `running`，下次 `/magi` 開新分析時直接覆蓋。
+
+完成後的範例：
 
 ```json
 {
-  "active": true,
+  "active": false,
+  "status": "completed",
   "task_type": "review",
   "task_description": "...",
   "started_at": "ISO-timestamp",
-  "timeout_at": "ISO-timestamp",
+  "finished_at": "ISO-timestamp",
   "votes": {
-    "melchior": { "vote": "APPROVE", "confidence": "HIGH", "responded_at": "ISO" },
-    "balthasar": { "vote": "APPROVE", "confidence": "MEDIUM", "responded_at": "ISO" },
-    "casper": { "vote": "REJECT", "confidence": "HIGH", "veto": false, "responded_at": "ISO" }
+    "melchior": { "vote": "APPROVE", "confidence": "HIGH" },
+    "balthasar": { "vote": "APPROVE", "confidence": "MEDIUM" },
+    "casper": { "vote": "REJECT", "confidence": "HIGH", "veto": false }
   },
   "consensus": "2:1 APPROVED",
   "risk_level": "MEDIUM"
 }
 ```
+
+某機為 UNAVAILABLE 時，該機的值寫成 `{ "vote": "UNAVAILABLE" }`。
 
 ## 使用範例
 
@@ -747,4 +767,13 @@ Phase 3: 單機執行（Claude 本機）
 ```
 /magi cancel
 ```
-或刪除 `./magi/state.json`
+
+三機呼叫一旦送出就無法從 skill 內收回；正在等待回覆時，使用者要先按 Esc 中斷 Claude Code，被中斷的分析不會走到 Step 4，所以不會產出報告或 Tasks，但 `state.json` 會停在 `running`。`/magi cancel` 用來把這種中斷的分析標記為取消，讓狀態檔反映實際情況。執行時：
+
+1. 讀取 `./magi/state.json`
+2. 檔案不存在，或 `active` 為 `false`：回覆「目前沒有執行中的 MAGI 分析」，結束
+3. `active` 為 `true`：寫回 `active: false`、`status: "cancelled"`、`cancelled_at`，其餘欄位保留
+4. 告訴使用者已取消哪一次分析（任務類型、描述、開始時間），並說明已送出的 Gemini / Codex 請求可能仍會在對方服務跑完，但結果不會被計票
+5. 不寫 `latest-report.md`、不寫 `history/`、不建立 Tasks；`latest-report.md` 保留的是上一次完成的分析
+
+不需要留下紀錄時，直接刪除 `./magi/state.json` 也可以，下次 `/magi` 會重新建立。
