@@ -176,7 +176,7 @@ Task(
 
 mcp__gemini__ask-gemini({
   prompt: "[BALTHASAR-2 分析任務] ...",
-  model: "gemini-3-pro-preview"  // 依「模型設定」表；不帶 model 時工具會用自己的預設（gemini-2.5-pro）
+  model: "pro"  // 依「模型設定」表填 Gemini CLI 別名；不帶 model 時 MCP 工具會用它自己寫死的預設型號
 })
 
 mcp__codex-cli__ask-codex({
@@ -236,12 +236,12 @@ mcp__codex-cli__ask-codex({
 
 | 任務類型 | MELCHIOR-1 (Claude) | BALTHASAR-2 (Gemini) | CASPER-3 (Codex) | reasoningEffort |
 |----------|---------------------|---------------------|------------------|-----------------|
-| **brainstorm** | `opus` | `gemini-3-pro-preview` | `gpt-5.2` | `high` |
-| **architecture** | `opus` | `gemini-3-pro-preview` | `gpt-5.1-codex-max` | `xhigh` |
-| **plan** | `opus` | `gemini-3-pro-preview` | `gpt-5.2-codex` | `high` |
-| **review** | `sonnet` | `gemini-3-flash-preview` | `gpt-5.2-codex` | `medium` |
-| **security** | `opus` | `gemini-3-pro-preview` | `gpt-5.1-codex-max` | `xhigh` |
-| **test** | `sonnet` | `gemini-3-flash-preview` | `gpt-5.2-codex` | `medium` |
+| **brainstorm** | `opus` | `pro` | `gpt-5.2` | `high` |
+| **architecture** | `opus` | `pro` | `gpt-5.1-codex-max` | `xhigh` |
+| **plan** | `opus` | `pro` | `gpt-5.2-codex` | `high` |
+| **review** | `sonnet` | `flash` | `gpt-5.2-codex` | `medium` |
+| **security** | `opus` | `pro` | `gpt-5.1-codex-max` | `xhigh` |
+| **test** | `sonnet` | `flash` | `gpt-5.2-codex` | `medium` |
 
 ### 可用模型清單
 
@@ -255,8 +255,10 @@ mcp__codex-cli__ask-codex({
 **Gemini (BALTHASAR-2)**
 | 模型 | 特性 | 適用場景 |
 |------|------|----------|
-| `gemini-3-pro-preview` | 旗艦，強推理能力 | 架構、安全、brainstorm、plan |
-| `gemini-3-flash-preview` | Gemini 3 快速版 | 代碼審查、測試 |
+| `pro` | Gemini CLI 別名，指向目前的旗艦型號，強推理能力 | 架構、安全、brainstorm、plan |
+| `flash` | Gemini CLI 別名，指向目前的快速型號 | 代碼審查、測試 |
+
+這裡填 Gemini CLI 的別名，不寫死型號版本：preview 型號下架後別名仍可用，實際對應的型號由使用者安裝的 Gemini CLI 版本與設定決定（例如是否開啟 preview 功能）。要固定某個型號時，改填 Gemini CLI `/model` 列出的完整型號名。
 
 **Codex-CLI (CASPER-3)**
 | 模型 | 特性 | 適用場景 |
