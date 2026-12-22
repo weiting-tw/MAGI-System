@@ -104,7 +104,7 @@ When CASPER-3 flags `SEVERITY: CRITICAL` and casts `VETO: YES`, the system verdi
 
 | Scenario | Handling |
 |----------|----------|
-| 1 unit unavailable | Proceed with 2 units |
+| 1 unit unavailable | Proceed with 2 units; HIGH and CRITICAL can only pass conditionally and need the user's confirmation, and CRITICAL without CASPER-3 is inconclusive (thresholds per `skills/SKILL.md`) |
 | 2 units unavailable | Abort analysis |
 | MCP connection failure | Retry once, then degrade |
 | MCP tool not installed or not found | Mark that unit UNAVAILABLE and degrade; no substitute agent is used |

@@ -285,6 +285,22 @@ mcp__codex-cli__ask-codex({
 | HIGH | 高風險（架構、核心邏輯） | 3:0 全票通過 |
 | CRITICAL | 關鍵（安全、資料庫、認證） | 3:0 + CASPER-3 必須同意 |
 
+**本次任務的風險等級**：取有效回覆（非 UNAVAILABLE）中各機 `RISK_LEVEL` 的最高者；某機的 `RISK_LEVEL` 缺漏或無法解析時，以其他機為準，全部缺漏時視為 `MEDIUM`。
+
+### 只剩兩機時的門檻
+
+一機標記為 UNAVAILABLE（見「降級機制」）時，改用下表；ABSTAIN 計票與 quorum 規則照舊（兩機中一機棄權即有效票不足）。
+
+| 等級 | 通過門檻（兩機） | 結果標示 |
+|------|------------------|----------|
+| LOW | 2:0 通過；1:1 視為 REJECT | 照一般格式，並註明 `(2 機)` |
+| MEDIUM | 2:0 通過；1:1 視為 REJECT | 照一般格式，並註明 `(2 機)` |
+| HIGH | 2:0 才算通過，但只能是條件通過 | `2:0 ⚠️ CONDITIONAL (2 機，HIGH 需使用者確認)` |
+| CRITICAL | CASPER-3 必須是剩下的兩機之一且投 APPROVE，另一機也要 APPROVE，仍只能是條件通過 | `2:0 ⚠️ CONDITIONAL (2 機，CRITICAL 需使用者確認)` |
+| CRITICAL，且失效的是 CASPER-3 | 無法決策 | `⚠️ INCONCLUSIVE (CASPER-3 不可用)` |
+
+條件通過時，共識報告的「分歧點」寫明哪一機不可用，「下一步」先請使用者決定要接受兩機結論，或等該機恢復後重新投票；使用者確認前不執行行動項目。
+
 ### 加權否決權
 
 **安全一票否決**：CASPER-3 的 VETO 成立時，共識結果直接判定為 `🚫 REJECTED (CASPER-3 VETO)`，不論票數（即使另外兩機都投 APPROVE）。
@@ -396,7 +412,7 @@ VETO 成立時：
 
 | 情況 | 處理方式 |
 |------|----------|
-| 1 機失效 | 標記為 UNAVAILABLE，以 2 機進行投票 |
+| 1 機失效 | 標記為 UNAVAILABLE，以 2 機進行投票，門檻見「只剩兩機時的門檻」 |
 | 2 機失效 | 中止分析，報告錯誤 |
 | MCP 連線失敗 | 嘗試重試 1 次，失敗則降級 |
 | Turn 1 的 ToolSearch 找不到某個 MCP 工具 | 直接標記該機為 UNAVAILABLE 並降級，不改用其他 agent 或工具頂替（頂替會讓三機退化成同一引擎） |
@@ -411,6 +427,7 @@ VETO 成立時：
 |----------|----------|
 | VOTE | 必須為 APPROVE/REJECT/ABSTAIN 之一，無法解析時視為 ABSTAIN |
 | CONFIDENCE | 必須為 HIGH/MEDIUM/LOW 之一 |
+| RISK_LEVEL | 必須為 LOW/MEDIUM/HIGH/CRITICAL 之一，無法解析時忽略該機的風險評估 |
 | VETO | 僅 CASPER-3 的 VETO 有效；是否成立依「加權否決權」判定表 |
 | REASON | 不可為空 |
 
@@ -455,8 +472,11 @@ VETO 成立時：
 ### 投票
 VOTE: [APPROVE/REJECT/ABSTAIN]
 CONFIDENCE: [HIGH/MEDIUM/LOW]
+RISK_LEVEL: [LOW/MEDIUM/HIGH/CRITICAL]
 REASON: [投票理由]
 ```
+
+`RISK_LEVEL` 是該機對「本次任務」整體風險的判斷，依「風險分級門檻」表的定義填寫。
 
 | {MACHINE} | {role} | {angles} |
 |-----------|--------|----------|
@@ -561,6 +581,8 @@ REASON: [投票理由]
 | 全票否決 | `0:3 ❌ REJECTED` |
 | VETO 否決 | `🚫 REJECTED (CASPER-3 VETO)` |
 | 有效票不足 | `⚠️ INCONCLUSIVE (quorum 不足)` |
+| 兩機條件通過 | `2:0 ⚠️ CONDITIONAL (2 機，{HIGH/CRITICAL} 需使用者確認)` |
+| CRITICAL 缺 CASPER-3 | `⚠️ INCONCLUSIVE (CASPER-3 不可用)` |
 
 ### 優先級符號
 

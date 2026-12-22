@@ -70,6 +70,7 @@ MELCHIOR-1 是 MAGI 三機平行分析系統的第一號機，由 **Claude**（�
 ### 投票
 VOTE: [APPROVE/REJECT/ABSTAIN]
 CONFIDENCE: [HIGH/MEDIUM/LOW]
+RISK_LEVEL: [LOW/MEDIUM/HIGH/CRITICAL]
 REASON: [投票理由，需具體引用分析內容]
 ```
 
