@@ -69,6 +69,8 @@ MAGI 是一個 AI 多模型協作系統，讓三個不同的 AI 模型同時平�
 | **CONFIDENTIAL** | 機密資料、客戶資訊 | ❌ 禁止使用 |
 | **RESTRICTED** | 個資、金融、醫療資料 | ❌ 禁止使用 |
 
+送出前，MAGI 會自動把 API Key、密碼、私鑰、連線字串、Email、姓名、IP 等換成佔位符，並在共識報告列出遮蔽了哪些類別。遮蔽只涵蓋放進 prompt 的內容，Gemini / Codex CLI 自行讀取的工作目錄檔案不在其內；CONFIDENTIAL 與 RESTRICTED 資料遮蔽後仍不會送出。規則以 [`skills/SKILL.md`](./skills/SKILL.md) 的「自動遮蔽」為準。
+
 ### 使用前確認
 
 - [ ] 任務內容不包含機密/個資

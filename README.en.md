@@ -69,6 +69,8 @@ The full "task × model" matrix, the list of available models, and the `reasonin
 | **CONFIDENTIAL** | Sensitive data, customer information | ❌ Do not use |
 | **RESTRICTED** | PII, financial, medical data | ❌ Do not use |
 
+Before sending, MAGI automatically replaces API keys, passwords, private keys, connection strings, emails, names, IP addresses and similar values with placeholders, and the consensus report lists which categories were masked. Masking only covers what goes into the prompts; files the Gemini and Codex CLIs read from the working directory on their own are not masked, and CONFIDENTIAL or RESTRICTED data is still not sent after masking. The rules live in the "自動遮蔽" section of [`skills/SKILL.md`](./skills/SKILL.md).
+
 ### Pre-Use Checklist
 
 - [ ] Task content contains no sensitive/personal data
